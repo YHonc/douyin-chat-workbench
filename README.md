@@ -23,3 +23,7 @@
 ## 开发
 
 项目无需构建。源码分工、本地存储、安装调试和回归清单见 [开发.md](开发.md)。界面布局参考 [linuxdo-idea-ui 的 IM 主题](https://github.com/czm15053/linuxdo-idea-ui/tree/main/im)。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。
