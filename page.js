@@ -239,7 +239,7 @@
 
     const bar = element("div", "dcw-topbar");
     const brand = element("div", "dcw-brand");
-    brand.append(element("span", "dcw-brand-name", "钉钉"));
+    brand.append(element("span", "dcw-brand-name", "聊天工作台"));
 
     const search = element("button", "dcw-top-search");
     search.type = "button";
@@ -543,6 +543,59 @@
     return share && (share.querySelector(".MessageItemShareAwemephotosTag") || data.awemeType === 68) ? share : null;
   }
 
+  function buildDingCard(card, { kind, title, sub, quote, quoteSource, footLeft, actionText }) {
+    const key = JSON.stringify([kind, title, sub, quote, quoteSource, footLeft, actionText]);
+    if (card.dataset.dcwCardKey === key) return;
+    card.dataset.dcwCardKey = key;
+    card.replaceChildren();
+
+    const head = element("span", "dcw-dt-card-head");
+    const iconBox = element("span", "dcw-dt-card-icon");
+    const iconPaths = kind === "comment"
+      ? [
+          ["path", { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" }],
+          ["line", { x1: "8", y1: "9", x2: "16", y2: "9" }],
+          ["line", { x1: "8", y1: "13", x2: "13", y2: "13" }],
+        ]
+      : [
+          ["path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }],
+          ["polyline", { points: "14 2 14 8 20 8" }],
+          ["polygon", { points: "10 12 15 15 10 18 10 12" }],
+        ];
+    iconBox.append(createSvg(iconPaths, 18));
+
+    const meta = element("span", "dcw-dt-card-meta");
+    meta.append(element("span", "dcw-dt-card-title", title));
+    if (sub) meta.append(element("span", "dcw-dt-card-sub", sub));
+
+    const tools = element("span", "dcw-dt-card-tools");
+    tools.append(
+      createSvg([
+        ["path", { d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" }],
+        ["path", { d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" }],
+      ], 14),
+      createSvg([
+        ["path", { d: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" }],
+      ], 14),
+    );
+    head.append(iconBox, meta, tools);
+    card.append(head);
+
+    if (quote || quoteSource) {
+      const quoteBox = element("span", "dcw-dt-card-quote");
+      if (quote) quoteBox.append(element("span", "dcw-dt-card-quote-text", quote));
+      if (quoteSource) quoteBox.append(element("span", "dcw-dt-card-quote-source", quoteSource));
+      card.append(quoteBox);
+    }
+
+    const foot = element("span", "dcw-dt-card-foot");
+    foot.append(
+      element("span", "dcw-dt-card-foot-hint", footLeft),
+      element("span", "dcw-dt-card-action", actionText || "查看"),
+    );
+    card.append(foot);
+  }
+
   function renderVideo(row, data, gallery) {
     const shared = gallery ? null : row.querySelector(".MessageItemShareAwemecontainer, .BulletBulletVideocontainer");
     const privateVideo = shared || gallery ? null : row.querySelector(".MessageBoxContentactiveClickArea video");
@@ -557,15 +610,59 @@
       old.parentElement.classList.remove("dcw-video-host");
       old.remove();
     }
-    const card = host.querySelector(":scope > .dcw-video-card") ?? element("span", "dcw-video-card");
+    const card = host.querySelector(":scope > .dcw-video-card") ?? element("span", "dcw-video-card dcw-dt-card");
     if (!card.parentElement) host.append(card);
     const originalAuthor = field(identity.readName(shared?.querySelector(".MessageItemShareAwemeauthorName, .BulletBulletVideoauthorName")), 60)
       || field(data.content_name, 60);
     const author = originalAuthor && settings.shortNames ? identity.initials(originalAuthor) : originalAuthor;
-    const title = field(data.content_title) || field(data.aweme_title);
-    const type = shared ? "[视频]" : "[私信视频]";
-    setText(card, type + (title ? " " + title : "") + (author ? " · " + author : ""));
+    const rawTitle = field(data.content_title, 120) || field(data.aweme_title, 120);
+    const title = rawTitle || (shared ? "分享视频资料" : "私信视频文件");
+    const sub = author ? (author + (shared ? " · 视频文档" : " · 私信视频")) : (shared ? "视频文档" : "私信视频");
+    buildDingCard(card, {
+      kind: "video",
+      title,
+      sub,
+      quote: "",
+      quoteSource: "",
+      footLeft: settings.previewMedia ? "点击预览封面" : "可查看原视频",
+      actionText: "查看",
+    });
     if (!host.classList.contains("dcw-video-host")) host.classList.add("dcw-video-host");
+  }
+
+  function renderCommentShare(row, data) {
+    const host = row.querySelector(".MessageItemCommentSharecontainer");
+    const old = row.querySelector(".dcw-comment-card");
+    if (!host) {
+      old?.parentElement?.classList.remove("dcw-comment-host");
+      old?.remove();
+      return;
+    }
+    if (old && old.parentElement !== host) {
+      old.parentElement.classList.remove("dcw-comment-host");
+      old.remove();
+    }
+    const card = host.querySelector(":scope > .dcw-comment-card") ?? element("span", "dcw-comment-card dcw-dt-card");
+    if (!card.parentElement) host.append(card);
+    const rawUser = field(data.comment_user_name, 48)
+      || field(host.querySelector(".MessageItemCommentSharetitleName")?.textContent, 48)
+      || "用户";
+    const user = settings.shortNames ? identity.initials(rawUser) : rawUser;
+    const commentText = field(data.comment, 180)
+      || field(host.querySelector(".MessageItemCommentSharecommentText")?.textContent, 180)
+      || "评论内容";
+    const awemeTitle = field(data.aweme_title, 90)
+      || field(host.querySelector(".MessageItemCommentShareawemeTitle")?.textContent, 90);
+    buildDingCard(card, {
+      kind: "comment",
+      title: "分享 @" + user + " 的评论",
+      sub: "来自视频评论",
+      quote: commentText,
+      quoteSource: awemeTitle ? "来自视频：" + awemeTitle : "",
+      footLeft: settings.previewMedia ? "点击预览封面" : "可查看原评论",
+      actionText: "查看",
+    });
+    if (!host.classList.contains("dcw-comment-host")) host.classList.add("dcw-comment-host");
   }
 
   function renderImages(row, data, gallery) {
@@ -614,7 +711,6 @@
     activeDecoyId = id;
     conversationMode = "all";
     closeSearch(root);
-    document.title = "钉钉";
     renderDecoy(root);
     schedule();
   }
@@ -622,7 +718,6 @@
   function exitDecoy(root) {
     if (!activeDecoyId) return;
     activeDecoyId = null;
-    if (document.title === "钉钉" && originalDocTitle) document.title = originalDocTitle;
     if (root) renderDecoy(root);
   }
 
@@ -864,7 +959,8 @@
       || videoEl?.poster
       || "";
     const videoSrc = !imageSrc ? (videoEl?.currentSrc || videoEl?.src || "") : "";
-    const labelText = host.querySelector(".dcw-video-card, .dcw-image-label")?.textContent?.trim()
+    const labelText = host.querySelector(".dcw-dt-card-title")?.textContent?.trim()
+      || host.querySelector(".dcw-image-label")?.textContent?.trim()
       || field(data.content_title, 48)
       || field(data.aweme_title, 48)
       || "预览";
@@ -1157,7 +1253,7 @@
           ["path", { d: "M7.76 16.24a6 6 0 0 1 0-8.49" }],
           ["path", { d: "M19.07 4.93a10 10 0 0 1 0 14.14" }],
           ["path", { d: "M4.93 19.07a10 10 0 0 1 0-14.14" }],
-        ], "群直播（钉钉快捷入口）"),
+        ], "群直播"),
         createChipButton("水印拍照", [
           ["path", { d: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" }],
           ["circle", { cx: "12", cy: "13", r: "4" }],
@@ -1165,7 +1261,7 @@
         createChipButton("钉住消息", [
           ["path", { d: "M12 17v5" }],
           ["path", { d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }],
-        ], "钉住消息（钉钉快捷入口）"),
+        ], "钉住消息"),
         createToolButton("更多快捷入口", [
           ["line", { x1: "4", y1: "7", x2: "20", y2: "7" }],
           ["line", { x1: "4", y1: "12", x2: "20", y2: "12" }],
@@ -1321,7 +1417,10 @@
     if (activeMediaPreview && (!activeMediaPreview.isConnected || !settings.enabled || !settings.previewMedia)) {
       closeMediaPreview();
     }
-    if (!settings.enabled) return;
+    if (!settings.enabled) {
+      document.dispatchEvent(new Event("dcw:ready"));
+      return;
+    }
     const bar = root.querySelector(":scope > .dcw-topbar") ?? createToolbar(root);
     for (const input of bar.querySelectorAll("[data-dcw-option]")) {
       input.checked = settings[input.dataset.dcwOption];
@@ -1357,10 +1456,12 @@
       const data = mediaData(message);
       const gallery = photoShare(row, data);
       if (settings.videoCards) renderVideo(row, data, gallery);
+      renderCommentShare(row, data);
       if (settings.imageTexts) renderImages(row, data, gallery);
       if (settings.textStickers) renderSticker(row, data, message);
     }
     scheduleAutoVoiceAsr(root);
+    document.dispatchEvent(new Event("dcw:ready"));
   }
 
   function schedule() {
@@ -1405,7 +1506,7 @@
       return;
     }
     if (!settings.previewMedia) return;
-    const host = event.target?.closest?.(".dcw-video-host, .dcw-image-host");
+    const host = event.target?.closest?.(".dcw-video-host, .dcw-image-host, .dcw-comment-host");
     if (!host || !root.contains(host)) return;
     if (openMediaPreview(root, host)) {
       event.preventDefault();

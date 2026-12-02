@@ -19,8 +19,85 @@
 .dcw-decoy-list,
 .dcw-decoy-stage,
 .dcw-video-card,
+.dcw-comment-card,
 .dcw-sticker-label {
   display: none;
+}
+
+/* document_start 阶段的工作台加载页 */
+html[data-dcw-booting],
+html[data-dcw-booting] body {
+  background: #E9E5F3 !important;
+  color-scheme: light !important;
+}
+
+#dcw-boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #E9E5F3;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+  pointer-events: all;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+#dcw-boot-splash.dcw-boot-fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dcw-boot-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.dcw-boot-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(91, 77, 150, 0.22);
+  overflow: hidden;
+}
+
+.dcw-boot-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dcw-boot-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #171A1D;
+  letter-spacing: 0.5px;
+}
+
+.dcw-boot-bar {
+  width: 132px;
+  height: 3px;
+  border-radius: 3px;
+  background: #E0E4EA;
+  overflow: hidden;
+}
+
+.dcw-boot-bar-fill {
+  display: block;
+  width: 48%;
+  height: 100%;
+  border-radius: 3px;
+  background: #5B4D96;
+  animation: dcw-boot-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes dcw-boot-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(240%); }
 }
 
 /* 统一覆盖外层工作区与所有挂载的 imDark / semi-always-dark 弹窗变量 */
@@ -30,37 +107,37 @@
 body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .imDark,
 body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dark {
   --dcw-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Segoe UI", sans-serif;
-  --dcw-chrome: #F2F3F5;
-  --dcw-ink: #171A1D;
-  --dcw-muted: #5C5F66;
-  --dcw-secondary: #9A9DA3;
-  --dcw-accent: #0089FF;
-  --dcw-accent-soft: #E5F2FF;
-  --dcw-accent-text: #0071D9;
-  --dcw-border: #E8E9EB;
+  --dcw-chrome: #E9E5F3;
+  --dcw-ink: #29243A;
+  --dcw-muted: #564E6A;
+  --dcw-secondary: #6B637D;
+  --dcw-accent: #5B4D96;
+  --dcw-accent-soft: #EFEAF9;
+  --dcw-accent-text: #524481;
+  --dcw-border: #DDD6EA;
   --dcw-surface: #FFFFFF;
-  --dcw-chat: #F7F8FA;
-  --dcw-selected: #EDF5FF;
-  --dcw-hover: #F5F6F7;
-  --dcw-nav-active: #E0E9F7;
-  --dcw-bubble-me: #D3E9FF;
-  --dcw-badge: #FF5219;
+  --dcw-chat: #F4F0FA;
+  --dcw-selected: #EDE7F9;
+  --dcw-hover: #F5F1FA;
+  --dcw-nav-active: #DCD2F0;
+  --dcw-bubble-me: #E8E0F6;
+  --dcw-badge: #A13F68;
   color-scheme: light !important;
 
-  --semi-color-text-0: #171A1D;
-  --semi-color-text-1: #5C5F66;
-  --semi-color-text-2: #9A9DA3;
-  --semi-color-text-3: #9A9DA3;
+  --semi-color-text-0: var(--dcw-ink);
+  --semi-color-text-1: var(--dcw-muted);
+  --semi-color-text-2: var(--dcw-secondary);
+  --semi-color-text-3: var(--dcw-secondary);
   --semi-color-bg-0: #FFFFFF;
   --semi-color-bg-1: #FFFFFF;
-  --semi-color-bg-2: #F7F8FA;
-  --semi-color-bg-3: #F2F3F5;
-  --semi-color-border: #E8E9EB;
-  --semi-color-fill-0: #F5F6F7;
-  --semi-color-fill-1: #EDF5FF;
-  --semi-color-fill-2: #E0E9F7;
-  --semi-color-primary: #0089FF;
-  --semi-color-primary-light-default: #E5F2FF;
+  --semi-color-bg-2: var(--dcw-chat);
+  --semi-color-bg-3: var(--dcw-chrome);
+  --semi-color-border: var(--dcw-border);
+  --semi-color-fill-0: var(--dcw-hover);
+  --semi-color-fill-1: var(--dcw-selected);
+  --semi-color-fill-2: var(--dcw-nav-active);
+  --semi-color-primary: var(--dcw-accent);
+  --semi-color-primary-light-default: var(--dcw-accent-soft);
 
   --DialogModalBg: #FFFFFF;
   --DialogModalBg2: #FFFFFF;
@@ -136,8 +213,8 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dar
 }
 
 .componentsEntrywrapper[data-dcw-active] {
-  --dcw-rail-width: 68px;
-  --dcw-top-height: 44px;
+  --dcw-rail-width: 76px;
+  --dcw-top-height: 48px;
   box-sizing: border-box;
   padding-block-start: var(--dcw-top-height);
   padding-inline-start: var(--dcw-rail-width);
@@ -147,7 +224,7 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dar
   -webkit-font-smoothing: antialiased;
 }
 
-/* 1:1 钉钉 L 型圆角内容容器：左侧会话列 + 右侧聊天区 */
+/* 会话区和聊天区 */
 [data-dcw-active] > .semi-resizable-resizable {
   flex-shrink: 0;
   box-sizing: border-box;
@@ -155,7 +232,7 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dar
   border-top: 1px solid var(--dcw-border);
   border-left: 1px solid var(--dcw-border);
   border-right: 1px solid var(--dcw-border);
-  border-top-left-radius: 10px;
+  border-top-left-radius: 14px;
   overflow: hidden;
 }
 
@@ -378,21 +455,21 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dar
   font-size: 12px !important;
 }
 
-/* 1:1 钉钉消息气泡：己方 #D3E9FF、对方 #FFFFFF + 1px #E8E9EB 边框、8px 圆角 */
+/* 消息气泡与原生自定义装饰 */
 [data-dcw-active] .MessageItemTextbubbleContent,
 [data-dcw-active] .MessageItemTextbubbleContent.MessageItemTextcustomBubbleContent {
   padding: 10px 14px !important;
-  border-radius: 8px !important;
+  border-radius: 12px !important;
   background: #FFFFFF !important;
-  border: 1px solid #E8E9EB !important;
+  border: 1px solid var(--dcw-border) !important;
   box-shadow: none !important;
   color: #171A1D !important;
 }
 
 [data-dcw-active] .messageMessageBoxisFromMe .MessageItemTextbubbleContent,
 [data-dcw-active] .messageMessageBoxisFromMe .MessageItemTextbubbleContent.MessageItemTextcustomBubbleContent {
-  border-radius: 8px !important;
-  background: #D3E9FF !important;
+  border-radius: 12px !important;
+  background: var(--dcw-bubble-me) !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
   color: #171A1D !important;
@@ -400,6 +477,12 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .semi-portal .semi-always-dar
 
 [data-dcw-active] .MessageItemBubblecanvasBubbleBackground {
   display: none !important;
+}
+
+[data-dcw-active] .MessageItemTextcustomBubbleContent,
+[data-dcw-active] .messageMessageBoxisFromMe .MessageItemTextbubbleContent.MessageItemTextcustomBubbleContent {
+  background: transparent !important;
+  border-color: transparent !important;
 }
 
 [data-dcw-active] .MessageItemTextbubbleContent,
@@ -1229,21 +1312,240 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   align-self: flex-end;
 }
 
-[data-dcw-video] .dcw-video-host {
+[data-dcw-video] .dcw-video-host,
+[data-dcw-active] .dcw-comment-host {
   display: block !important;
   width: fit-content !important;
-  max-width: min(420px, 48vw);
+  max-width: min(300px, 68vw) !important;
   height: auto !important;
   min-height: 0 !important;
   padding: 0 !important;
-  overflow: hidden;
+  overflow: visible !important;
   background: transparent !important;
-  border-radius: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
   cursor: pointer;
 }
 
-[data-dcw-video] .dcw-video-host > :not(.dcw-video-card) {
+[data-dcw-video] .dcw-video-host > :not(.dcw-video-card),
+[data-dcw-active] .dcw-comment-host > :not(.dcw-comment-card) {
   display: none !important;
+}
+
+/* 钉钉文档/消息卡片（视频分享 & 评论分享共用） */
+[data-dcw-active] .dcw-dt-card {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  max-width: min(300px, 68vw);
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #E8E9EB;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #171A1D;
+  font-family: var(--dcw-font);
+  text-align: left;
+  pointer-events: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+[data-dcw-video] .dcw-video-host:hover > .dcw-dt-card,
+[data-dcw-active] .dcw-comment-host:hover > .dcw-dt-card {
+  border-color: #D0D4DA;
+  box-shadow: 0 2px 10px rgba(23, 26, 29, 0.06);
+}
+
+.dcw-dt-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dcw-dt-card-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #E5F2FF;
+  color: #0089FF;
+}
+
+.dcw-dt-card-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.dcw-dt-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #171A1D;
+  word-break: break-word;
+}
+
+.dcw-dt-card-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #9A9DA3;
+}
+
+.dcw-dt-card-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding-top: 2px;
+  color: #8A8F99;
+}
+
+.dcw-dt-card-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #F7F8FA;
+  border: 1px solid #F0F1F3;
+}
+
+.dcw-dt-card-quote-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #171A1D;
+  word-break: break-word;
+}
+
+.dcw-dt-card-quote-source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #9A9DA3;
+}
+
+.dcw-dt-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #F0F1F3;
+}
+
+.dcw-dt-card-foot-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #9A9DA3;
+}
+
+.dcw-dt-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 26px;
+  padding: 0 14px;
+  border-radius: 13px;
+  background: #F2F4F7;
+  color: #0089FF;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 0.14s ease;
+}
+
+[data-dcw-video] .dcw-video-host:hover .dcw-dt-card-action,
+[data-dcw-active] .dcw-comment-host:hover .dcw-dt-card-action {
+  background: #E5F2FF;
+}
+
+/* 钉钉风消息表情回应胶囊 */
+[data-dcw-active] .ContentBottomEmojiReplyemojiReplyPanel {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 4px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplyemojiReplyPanelItem {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  background: #ECEEF2 !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: #5C5F66 !important;
+  font: 400 12px/1 var(--dcw-font) !important;
+  transition: background-color 0.12s ease;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplyemojiReplyPanelItem:hover {
+  background: #E2E5EB !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplyemoji {
+  width: 15px !important;
+  height: 15px !important;
+  object-fit: contain !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplydividing {
+  display: block !important;
+  width: 1px !important;
+  height: 12px !important;
+  margin: 0 !important;
+  background: #D0D4DC !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplyname,
+[data-dcw-active] .ContentBottomEmojiReplynameContent {
+  color: #5C5F66 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplynameContent:has(> .dcw-person-name) {
+  font-size: 0 !important;
+}
+
+[data-dcw-active] .ContentBottomEmojiReplynameContent > .dcw-person-name {
+  color: #5C5F66 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
 }
 
 [data-dcw-video] .MessageItemShareAwemecontainer:not(:has(.MessageItemShareAwemephotosTag, .dcw-image-label)) > .MessageItemShareAwemeawemeContainer,
@@ -1303,7 +1605,6 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
 [data-dcw-images] .MessageItemShareAwemerefPreview:not(:has(> .dcw-image-label))::before { content: "[引用预览]"; }
 [data-dcw-images] .MessageItemShareAwemecontainer:has(.MessageItemShareAwemephotosTag):not(:has(> .dcw-image-label))::before { content: "[图集]"; }
 
-[data-dcw-video] .dcw-video-card,
 [data-dcw-stickers] .dcw-sticker-label,
 [data-dcw-images] .dcw-image-label,
 [data-dcw-images] .MessageItemImageImageBox::before,
@@ -1321,14 +1622,12 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   overflow-wrap: anywhere;
 }
 
-[data-dcw-video] .dcw-video-card,
 [data-dcw-images] .dcw-image-label {
   pointer-events: none;
 }
 
 [data-dcw-stickers] .dcw-sticker-label:not(:disabled) { cursor: pointer; }
 [data-dcw-stickers] .dcw-sticker-label:not(:disabled):hover,
-[data-dcw-video] .dcw-video-host:hover > .dcw-video-card,
 [data-dcw-images] .dcw-image-host:hover > .dcw-image-label { text-decoration: underline; }
 
 /* 图集/视频 2 秒小窗预览浮层 */
@@ -1699,9 +1998,9 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   transition: margin-inline-start 0.15s ease;
 }
 
-.dcw-switch:checked { background: #0089FF; border-color: #0089FF; }
+.dcw-switch:checked { background: var(--dcw-accent); border-color: var(--dcw-accent); }
 .dcw-switch:checked::before { margin-inline-start: 18px; }
-.dcw-switch:focus-visible { outline: 2px solid #0089FF; outline-offset: 2px; }
+.dcw-switch:focus-visible { outline: 2px solid var(--dcw-accent); outline-offset: 2px; }
 
 .dcw-restore {
   min-height: 34px;
@@ -1718,7 +2017,7 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   background: #ECEEF2;
 }
 
-/* 顶部 44px 标题栏：#F2F3F5 统一外壳 + 蓝色"钉钉" + 居中 380px #E3E5E8 搜索条 */
+/* 工作台顶栏与搜索 */
 [data-dcw-active] > .dcw-topbar {
   position: absolute;
   inset: 0 0 auto;
@@ -1741,7 +2040,7 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
 }
 
 .dcw-brand-name {
-  color: #0089FF;
+  color: var(--dcw-accent);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.2px;
@@ -1760,12 +2059,12 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   justify-content: flex-start;
   gap: 8px;
   width: min(380px, 40vw);
-  height: 28px;
+  height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
-  background: #E3E5E8;
-  color: #9A9DA3;
+  border-radius: 15px;
+  background: #F8F5FC;
+  color: var(--dcw-secondary);
   font: 400 12px/1 var(--dcw-font);
   cursor: pointer;
   transition: background-color 0.12s ease, color 0.12s ease;
@@ -2315,6 +2614,53 @@ body:has(.componentsEntrywrapper[data-dcw-active]) .emojiSmallEmojismallEmojiPop
   background: #F2F3F5;
   color: #B8BCC2;
   font-size: 12px;
+}
+
+/* 修复 @提及（含小火人/自定义气泡皮肤）橙黄色残留，统一为钉钉蓝 */
+[data-dcw-active] .MessageItemTexttextContainer,
+[data-dcw-active] .MessageItemTextcustomBubbleContent,
+[data-dcw-active] .MessageItemTexthasCustomBubble {
+  --color-TextPrimary: #171A1D !important;
+}
+
+[data-dcw-active] .TextMessageTextmentionText,
+[data-dcw-active] .TextMessageTextmentionTextSelf,
+[data-dcw-active] [class*="TextMessageText"][class*="mention"],
+[data-dcw-active] [class*="TextMessageText"][class*="Mention"],
+[data-dcw-active] .MessageItemTexttextContainer [class*="mention"],
+[data-dcw-active] .MessageItemTexttextContainer [class*="Mention"] {
+  color: #0089FF !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  font-weight: 500 !important;
+}
+
+[data-dcw-active] .TextMessageTextlink,
+[data-dcw-active] .TextMessageTextselfLink {
+  color: #0089FF !important;
+  text-decoration: none !important;
+}
+
+[data-dcw-active] .TextMessageTextlink:hover,
+[data-dcw-active] .TextMessageTextselfLink:hover {
+  text-decoration: underline !important;
+}
+
+/* 浅色化 @ 提及选人浮层 */
+[data-dcw-active] .MsgInputMentionmentionContainer {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E9EB !important;
+  box-shadow: 0 6px 20px rgba(23, 26, 29, 0.14) !important;
+}
+
+[data-dcw-active] .MentionMentionItemcontainer .MentionMentionItemuserName {
+  color: #171A1D !important;
+}
+
+[data-dcw-active] .MentionMentionItemcontainer:hover .MentionMentionItemuserName {
+  color: #0089FF !important;
 }
 
 @media (max-width: 900px) {

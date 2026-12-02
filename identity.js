@@ -249,6 +249,103 @@
       renderAvatar(author, creator);
       renderName(authorName, creator, shortNames);
     }
+    renderReactionNames(row, message, shortNames);
+    renderReplyQuoteNames(row, message, shortNames);
+  }
+
+  function collectPeerNames(conv) {
+    const peerNames = new Set();
+    if (!conv || conv.type !== 1) return peerNames;
+    const orig = namesByConversation.get(conv.id);
+    if (orig) peerNames.add(orig);
+    const peerUid = conv.toParticipantUserId != null ? String(conv.toParticipantUserId) : "";
+    const peerCached = peerUid ? window.userInfoStore?.usersInfoMap?.get?.(peerUid) : null;
+    const peerSec = conv.toParticipantSecUserId
+      ? window.userInfoStore?.getUserBySecUid?.(conv.toParticipantSecUserId)
+      : null;
+    for (const p of [peerCached, peerSec]) {
+      if (!p) continue;
+      for (const n of [p.remarkName, p.remark_name, p.nickname]) {
+        const c = clean(n);
+        if (c) peerNames.add(c);
+      }
+    }
+    return peerNames;
+  }
+
+  function renderReplyQuoteNames(row, message, shortNames) {
+    const refBox = row.querySelector(".MessageBoxRefContainerrefTextContainer");
+    if (!refBox) return;
+    const convId = message?.conversationId || window.conversationStore?.curConversationId || "";
+    const conv = window.conversationStore?.conversationMap?.get?.(convId)
+      ?? window.conversationStore?.curConversation;
+    if (!conv || conv.type !== 1) return;
+    const localFriend = friendName(conv.id);
+    if (!localFriend) return;
+    const peerNames = [...collectPeerNames(conv)].filter((n) => n && n !== localFriend);
+    if (!peerNames.length) return;
+    peerNames.sort((a, b) => b.length - a.length);
+    const displayName = shortNames ? initials(localFriend) : localFriend;
+
+    const walker = document.createTreeWalker(refBox, NodeFilter.SHOW_TEXT);
+    let firstText = null;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.nodeValue && n.nodeValue.trim().length > 0) {
+        firstText = n;
+        break;
+      }
+    }
+    if (!firstText) return;
+    const rawVal = firstText.nodeValue;
+    const leadMatch = rawVal.match(/^(\s*)(.*)$/s);
+    const lead = leadMatch ? leadMatch[1] : "";
+    const body = leadMatch ? leadMatch[2] : rawVal;
+    for (const peer of peerNames) {
+      for (const colon of ["：", ":"]) {
+        const prefix = peer + colon;
+        if (body.startsWith(prefix)) {
+          const nextVal = lead + displayName + colon + body.slice(prefix.length);
+          if (firstText.nodeValue !== nextVal) firstText.nodeValue = nextVal;
+          const parent = firstText.parentElement;
+          const title = parent?.getAttribute?.("title");
+          if (title && title.startsWith(prefix)) {
+            parent.setAttribute("title", localFriend + colon + title.slice(prefix.length));
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  function renderReactionNames(row, message, shortNames) {
+    const items = row.querySelectorAll(".ContentBottomEmojiReplynameContent");
+    if (!items.length) return;
+    const convId = message?.conversationId || window.conversationStore?.curConversationId || "";
+    const conv = window.conversationStore?.conversationMap?.get?.(convId)
+      ?? window.conversationStore?.curConversation;
+    const localFriend = conv?.type === 1 ? friendName(conv.id) : "";
+    const peerUid = conv?.type === 1 && conv.toParticipantUserId != null ? String(conv.toParticipantUserId) : "";
+    const self = window.userInfoStore?.curLoginUserInfo;
+    const selfName = namedProfile(self);
+    const peerNames = collectPeerNames(conv);
+    let peerReacted = false;
+    if (peerUid && message?.property && typeof message.property === "object") {
+      for (const list of Object.values(message.property)) {
+        if (Array.isArray(list) && list.some((entry) => String(entry?.userId ?? "") === peerUid)) {
+          peerReacted = true;
+          break;
+        }
+      }
+    }
+    for (const node of items) {
+      const raw = readName(node);
+      if (!raw) continue;
+      let target = raw;
+      if (localFriend && (peerNames.has(raw) || (peerReacted && raw !== selfName))) {
+        target = localFriend;
+      }
+      renderName(node, target, shortNames);
+    }
   }
 
   function refresh(root, shortNames) {

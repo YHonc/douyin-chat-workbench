@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "抖音聊天工作台",
-  "version": "0.9.0",
+  "version": "0.11.0",
   "description": "本地重排抖音网页私信，显示秒级时间，并可把视频、图片、图集和表情包改成紧凑卡片或文字。",
   "permissions": ["storage"],
   "action": {
