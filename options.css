@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+
+body {
+  width: 254px;
+  margin: 0;
+  padding: 15px 16px 12px;
+  background: #f8fafd;
+  color: #1e2a3b;
+  font: 13px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  border-top: 1px solid #dde6f1;
+  cursor: pointer;
+}
+
+input {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 2px;
+  accent-color: #365eaf;
+}
